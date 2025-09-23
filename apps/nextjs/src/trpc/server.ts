@@ -11,18 +11,22 @@ import { callProcedure } from "@trpc/server";
 import { TRPCErrorResponse } from "@trpc/server/rpc";
 import { cache } from "react";
 import { appRouter } from "../../../../packages/api/src/root";
-import { auth } from "@clerk/nextjs/server";
-
-type AuthObject = Awaited<ReturnType<typeof auth>>;
+import { auth } from "@saasfly/auth";
 
 export const createTRPCContext = async (opts: {
   headers: Headers;
-  auth: AuthObject;
-// eslint-disable-next-line @typescript-eslint/require-await
+  user?: {
+    id: string;
+    email?: string | null;
+    name?: string | null;
+    image?: string | null;
+    isAdmin?: boolean;
+  } | null;
 }) => {
   return {
-    userId: opts.auth.userId,
-    ...opts,
+    headers: opts.headers,
+    user: opts.user ?? null,
+    userId: opts.user?.id ?? null,
   };
 };
 
@@ -32,12 +36,21 @@ export const createTRPCContext = async (opts: {
  * handling a tRPC call from a React Server Component.
  */
 const createContext = cache(async () => {
+  const session = await auth();
   return createTRPCContext({
     headers: new Headers({
       cookie: cookies().toString(),
       "x-trpc-source": "rsc",
     }),
-    auth: await auth(),
+    user: session?.user
+      ? {
+          id: session.user.id,
+          email: session.user.email,
+          name: session.user.name,
+          image: session.user.image,
+          isAdmin: session.user.isAdmin,
+        }
+      : null,
   });
 });
 

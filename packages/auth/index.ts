@@ -1,27 +1,8 @@
-import { getSessionUser } from "./clerk";
+import type { User as NextAuthUser } from "next-auth";
 
-export interface User {
+export type User = NextAuthUser & {
   id: string;
-  name?: string | null;
-  email?: string | null;
-  image?: string | null;
-}
+  isAdmin?: boolean;
+};
 
-declare global {
-  interface CustomJwtSessionClaims {
-    user?: User & {
-      id: string;
-      isAdmin: boolean;
-    }
-  }
-}
-
-export const authOptions = {
-  pages: {
-    signIn: "/login-clerk",
-  },
-}
-
-export async function getCurrentUser() {
-  return await getSessionUser();
-}
+export { authOptions, auth, getCurrentUser } from "./nextauth";

@@ -1,23 +1,20 @@
-import type { NextRequest } from "next/server";
-import {initTRPC, TRPCError} from "@trpc/server";
-import {auth, currentUser, getAuth} from "@clerk/nextjs/server";
+import { initTRPC, TRPCError } from "@trpc/server";
 import { ZodError } from "zod";
+
+import type { User } from "@saasfly/auth";
 
 import { transformer } from "./transformer";
 
 interface CreateContextOptions {
-  req?: NextRequest;
-  auth?: any;
-}
-type AuthObject = ReturnType<typeof getAuth>;
-// see: https://clerk.com/docs/references/nextjs/trpc
-export const createTRPCContext = async (opts: {
   headers: Headers;
-  auth: AuthObject;
-}) => {
+  user?: Pick<User, "id" | "email" | "name" | "image" | "isAdmin"> | null;
+}
+
+export const createTRPCContext = async (opts: CreateContextOptions) => {
   return {
-    userId: opts.auth.userId,
-    ...opts,
+    headers: opts.headers,
+    user: opts.user ?? null,
+    userId: opts.user?.id ?? null,
   };
 };
 

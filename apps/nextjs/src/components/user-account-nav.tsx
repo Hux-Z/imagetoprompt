@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { signOut } from "next-auth/react";
 import type { User } from "@saasfly/auth";
-import { useClerk } from "@clerk/nextjs";
 
 import {
   DropdownMenu,
@@ -27,8 +27,6 @@ export function UserAccountNav({
   params: { lang },
   dict,
 }: UserAccountNavProps) {
-  const { signOut } = useClerk();
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
@@ -63,10 +61,9 @@ export function UserAccountNav({
           className="cursor-pointer"
           onSelect={(event) => {
             event.preventDefault();
-            signOut({ redirectUrl: `/${lang}/login-clerk` })
-              .catch((error) => {
-                console.error("Error during sign out:", error);
-              })
+            signOut({ callbackUrl: `/${lang}/login` }).catch((error) => {
+              console.error("Error during sign out:", error);
+            });
           }}
         >
           {dict.sign_out}
